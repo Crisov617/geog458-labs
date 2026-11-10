@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Seattle Vessel Traffic — April 2, 2023</title>
+
+    <link href="https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.css" rel="stylesheet">
+
+    <script src="https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.js"></script>
+    <script src="https://unpkg.com/deck.gl@9.0.0/dist.min.js"></script>
+
+    <style>
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+            font-family: Arial, sans-serif;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        #panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            width: 280px;
+            padding: 16px;
+            background: rgba(20, 20, 20, 0.9);
+            color: white;
+            border-radius: 8px;
+        }
+
+        #panel h2 {
+            margin-top: 0;
+            font-size: 18px;
+        }
+
+        #status {
+            font-size: 14px;
+            color: #ddd;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="map"></div>
+
+    <div id="panel">
+        <h2>Seattle Vessel Traffic</h2>
+        <p>AIS data: April 2, 2023 (UTC)</p>
+
+        <label for="vessel-type">Vessel type</label>
+
+        <select id="vessel-type">
+            <option value="passenger" selected>Passenger</option>
+            <option value="tanker">Tanker</option>
+            <option value="cargo">Cargo</option>
+            <option value="other">Other vessels</option>
+        </select>
+
+        <button id="play-stop" type="button" aria-pressed="true">Stop</button>
+
+        <p>
+            Data time:
+            <time id="time-display">Loading date/time...</time>
+        </p>
+
+        <label for="time-slider">Data time (Seattle: PDT/PST)</label>
+
+        <input id="time-slider" type="range" min="0" max="1" value="0" step="1" disabled
+            style="display:block;width:100%;margin:8px 0;accent-color:#fd805d;">
+
+        <p id="status">Loading vessel data...</p>
+    </div>
+
+    <script>
+        mapboxgl.accessToken = 'pk.eyJ1IjoiY3JpczYxNyIsImEiOiJjbXY5dTZ3M3QwNDZ0MnpwbTRnNXRpcnkwIn0.QsDI72-f_N5lSxClCaZ8cQ';
+
+        const map = new mapboxgl.Map({
+            container: 'map',
+            style: 'mapbox://styles/mapbox/dark-v11',
+            center: [-122.387, 47.635],
+            zoom: 10.5
+        });
+
+        const overlay = new deck.MapboxOverlay({
+            interleaved: false
+        });
+
+        map.addControl(overlay);
+
+        async function main() {
+            const response = await fetch('./ais_trips.json');
+
+            if (!response.ok) {
+                throw new Error('Could not load ais_trips.json.');
+            }
+
+            const trips = await response.json();
+
+            let displayedTrips = trips;
+
+            let startTime = Infinity;
+            let lastObservation = -Infinity;
+
+            for (const trip of trips) {
+                for (const t of trip.timestamps || []) {
+                    if (Number.isFinite(t)) {
+                        if (t < startTime) startTime = t;
+                        if (t > lastObservation) lastObservation = t;
+                    }
+                }
+            }
+
+            const endTime = lastObservation + 3600;
+
+            let currentTime = Math.min(startTime + 3600, endTime);
+            let playing = true;
+            let previousFrame = null;
+
+            const status = document.getElementById('status');
+
+            status.textContent = `${trips.length} vessel paths loaded`;
+
+            const metadataResponse = await fetch('./ais_trips_metadata.json');
+
+            if (!metadataResponse.ok) {
+                throw new Error('Could not load ais_trips_metadata.json.');
+            }
+
+            const metadata = await metadataResponse.json();
+
+            const timeOrigin = Date.parse(metadata.time_origin_utc);
+
+            if (!Number.isFinite(timeOrigin)) {
+                throw new Error('Invalid time_origin_utc in ais_trips_metadata.json.');
+            }
+
+            const timeDisplay = document.getElementById('time-display');
+            const timeSlider = document.getElementById('time-slider');
+
+            timeSlider.min = String(startTime);
+            timeSlider.max = String(endTime);
+            timeSlider.disabled = false;
+
+            const timeFormatter = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'America/Los_Angeles',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hourCycle: 'h23',
+                timeZoneName: 'short'
+            });
+
+            function updateTimeUI() {
+                const date = new Date(
+                    timeOrigin + Math.floor(currentTime) * 1000
+                );
+
+                timeDisplay.dateTime = date.toISOString();
+                timeDisplay.textContent = timeFormatter.format(date);
+
+                timeSlider.value = String(Math.floor(currentTime));
+
+                timeSlider.setAttribute(
+                    'aria-valuetext',
+                    timeDisplay.textContent
+                );
+            }
+
+            function draw() {
+                updateTimeUI();
+
+                const layer = new deck.TripsLayer({
+                    id: 'ais-trips',
+                    data: displayedTrips.filter(d => d.path && d.path.length >= 2),
+                    getPath: d => d.path,
+                    getTimestamps: d => d.timestamps,
+                    getColor: [255, 140, 60],
+                    opacity: 0.8,
+                    widthMinPixels: 2,
+                    trailLength: 3600,
+                    currentTime
+                });
+
+                overlay.setProps({
+                    layers: [layer]
+                });
+            }
+
+            const vesselType = document.getElementById('vessel-type');
+
+            function applyFilter() {
+                displayedTrips = trips.filter(d => {
+                    const type = Number(d.type);
+
+                    if (vesselType.value === 'passenger') {
+                        return type >= 60 && type < 70;
+                    }
+
+                    if (vesselType.value === 'tanker') {
+                        return type >= 80 && type < 90;
+                    }
+
+                    if (vesselType.value === 'cargo') {
+                        return type >= 70 && type < 80;
+                    }
+
+                    return !(type >= 60 && type < 90);
+                });
+
+                status.textContent = `${displayedTrips.length} paths selected`;
+                draw();
+            }
+
+            vesselType.addEventListener('change', applyFilter);
+
+            applyFilter();
+
+            const playStop = document.getElementById('play-stop');
+
+            function setPlaying(value) {
+                playing = value;
+                previousFrame = null;
+
+                playStop.textContent = playing ? 'Stop' : 'Play';
+
+                playStop.setAttribute(
+                    'aria-pressed',
+                    String(playing)
+                );
+            }
+
+            playStop.addEventListener('click', () => {
+                setPlaying(!playing);
+            });
+
+            timeSlider.addEventListener('input', () => {
+                setPlaying(false);
+
+                currentTime = Number(timeSlider.value);
+
+                draw();
+            });
+
+            function animate(timestamp) {
+                requestAnimationFrame(animate);
+
+                if (previousFrame === null) {
+                    previousFrame = timestamp;
+                    updateTimeUI();
+                    return;
+                }
+
+                const elapsed = (timestamp - previousFrame) / 1000;
+                previousFrame = timestamp;
+
+                if (playing) {
+                    currentTime += elapsed * 900;
+
+                    if (currentTime > endTime) {
+                        currentTime = startTime;
+                    }
+
+                    // Update the clock even if deck.gl has a rendering error.
+                    updateTimeUI();
+
+                    try {
+                        draw();
+                    } catch (error) {
+                        console.error(error);
+                    }
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        map.on('load', main);
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Seattle Connected by Water</title>
+    <script src="https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.js"></script>
+    <link href="https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.css" rel="stylesheet">
+    <link href="./style.css" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <p class="course">GEOG 458 | Final Project</p>
+        <h1>Seattle Connected by Water</h1>
+        <p>How does Seattle's waterfront connect the city with nearby communities?</p>
+        <p class="author">By Jingtian Wang (Cris)</p>
+        <nav>
+            <a href="#ferries">Ferry Routes</a>
+            <a href="#locks">Ballard Locks</a>
+            <a href="#alki">Alki Beach</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="ferries">
+            <h2>01. Across Puget Sound</h2>
+            <p>Seattle's waterfront is more than the edge of the city.
+                Ferries connect downtown Seattle with Bainbridge Island and Bremerton.
+                Select a route on the map or chart to explore these connections.</p>
+
+            <div class="dashboard">
+                <div class="panel">
+                    <div class="map-heading">
+                        <h3>Seattle Ferry Routes</h3>
+                        <button id="reset">Reset map</button>
+                    </div>
+
+                    <div id="map"></div>
+
+                    <div class="legend">
+                        <span><i class="selected-line"></i> Selected route</span>
+                        <span><i class="other-line"></i> Other route</span>
+                        <span><i class="terminal-dot"></i> Ferry terminal</span>
+                    </div>
+                </div>
+
+                <div class="panel charts">
+                    <h3>Ferry Route Length (km)</h3>
+                    <p class="note">Click a bar to select a route.</p>
+                    <div id="route-chart"></div>
+                    <div id="axis"></div>
+
+                    <hr>
+
+                    <h3>Route vs. Straight Line</h3>
+                    <div id="distance-chart"></div>
+                    <p class="note">Both charts use the same distance scale.</p>
+
+                    <hr>
+
+                    <div id="route-info" aria-live="polite">
+                        Loading route information...
+                    </div>
+                </div>
+            </div>
+
+            <p id="map-status">Loading ferry data...</p>
+            <p class="note">Source: WSDOT. Distances are estimated from the
+                mapped route geometry and terminal coordinates.</p>
+        </section>
+
+        <section id="locks">
+            <h2>02. Between Fresh Water and Salt Water</h2>
+            <div class="story">
+                <div class="panel">
+                    <div id="locks-map" class="small-map"></div>
+                    <p class="map-caption">Ballard Locks and nearby waterways</p>
+                </div>
+
+                <div>
+                    <h3>Ballard Locks</h3>
+                    <p>The Ballard Locks connect Seattle's inland waterways
+                        with Puget Sound. Boats can travel between fresh water
+                        and salt water through this system.</p>
+                    <p>While ferries connect different communities, the locks
+                        connect different parts of the water itself.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="alki">
+            <h2>03. Another Side of Seattle</h2>
+            <div class="story">
+                <div class="panel">
+                    <div id="alki-map" class="small-map"></div>
+                    <p class="map-caption">Alki and Elliott Bay</p>
+                </div>
+
+                <div>
+                    <h3>Alki Beach</h3>
+                    <p>Alki gives people a different view of Seattle.
+                        From West Seattle, visitors can look across Elliott Bay
+                        toward downtown.</p>
+                    <p>Unlike Colman Dock and the Ballard Locks, Alki shows
+                        how the waterfront can also be a place for recreation
+                        and everyday life.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conclusion">
+            <h2>One Waterfront, Different Connections</h2>
+            <p>These three places serve different purposes, but water connects
+                them. Seattle's waterfront supports transportation, connects
+                waterways, and provides public spaces. It is not simply a
+                boundary around the city. It is part of how Seattle works.</p>
+        </section>
+
+        <footer>
+            <h3>Data and References</h3>
+            <p><a href="https://data.wsdot.wa.gov/arcgis/rest/services/Shared/FerryRoutes/MapServer/1">WSDOT Ferry Routes</a> — line features.</p>
+            <p><a href="https://data.wsdot.wa.gov/arcgis/rest/services/Shared/FerryRoutes/MapServer/0">WSDOT Ferry Terminals</a> — point features.</p>
+            <p><a href="https://www.nws.usace.army.mil/Missions/Civil-Works/Locks-and-Dams/Chittenden-Locks/">U.S. Army Corps of Engineers — Ballard Locks</a></p>
+            <p><a href="https://www.seattle.gov/parks/parks/alki-beach-park">Seattle Parks — Alki Beach Park</a></p>
+            <p><a href="https://docs.mapbox.com/mapbox-gl-js/example/hover-styles/">Mapbox GL JS — Hover Effect Example</a></p>
+            <p>Jingtian Wang | University of Washington | 2026</p>
+        </footer>
+    </main>
+
+    <script src="./config.js"></script>
+    <script src="./app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,59 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": 9,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.51093417481617,
+          47.62296917781549
+        ]
+      },
+      "properties": {
+        "OBJECTID": 9,
+        "SR": "305",
+        "Description": "BAINBRIDGE IS FY LANDING",
+        "Display": "Bainbridge Island",
+        "Owner": "WSF"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 10,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.62530765144953,
+          47.56219578850093
+        ]
+      },
+      "properties": {
+        "OBJECTID": 10,
+        "SR": "304",
+        "Description": "BREMERTON FERRY LANDING",
+        "Display": "Bremerton",
+        "Owner": "WSF"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 37,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.33923061742239,
+          47.60208287911568
+        ]
+      },
+      "properties": {
+        "OBJECTID": 37,
+        "SR": "304",
+        "Description": "SEATTLE FERRY LANDING",
+        "Display": "Seattle Pier 52",
+        "Owner": "WSF"
+      }
+    }
+  ]
+}

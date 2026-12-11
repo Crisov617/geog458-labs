@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Seattle Connected by Water</title>
+    <link href="https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.css" rel="stylesheet">
+    <script src="https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.js"></script>
+    <link href="./style.css" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="wrap">
+            <p class="eyebrow">GEOG 458 · Final Project</p>
+            <h1>Seattle Connected by Water</h1>
+            <p class="subtitle">How do six ferry routes differ in distance, ridership, and the way people travel?</p>
+            <p class="author">Jingtian Wang (Cris) · 2024–2025 ferry data</p>
+            <nav><a href="#network">Ferry network</a><a href="#comparison">Route comparison</a><a href="#places">Regional views</a><a href="#findings">Findings</a></nav>
+        </div>
+    </header>
+    <main class="wrap">
+        <section id="network">
+            <p class="eyebrow">01 / The network</p>
+            <h2>Across Puget Sound and nearby waters</h2>
+            <p>Ferries connect communities that are separated by water. This project compares six Washington State Ferries crossings, including the two routes from downtown Seattle. It asks how much people use each route and how they travel.</p>
+            <div class="summary" aria-live="polite">
+                <div><span id="total-label">Total riders</span><strong id="total">—</strong></div>
+                <div><span>Change from 2024 to 2025</span><strong id="growth-total">—</strong></div>
+                <div><span id="share-label">Share of WSF system</span><strong id="system-share">—</strong></div>
+                <div><span>Study area</span><strong>6 routes · 11 terminals</strong></div>
+            </div>
+            <div class="controls">
+                <label>Year <select id="year"><option value="2025">2025</option><option value="2024">2024</option></select></label>
+                <label>Map and ranking metric <select id="metric"><option value="riders">Total riders</option><option value="growth">2024–2025 growth (%)</option><option value="foot_share">Foot passengers (% of riders)</option><option value="distance">Mapped route length (km)</option></select></label>
+                <button id="reset" type="button">Reset map</button>
+            </div>
+            <div class="dashboard">
+                <div class="panel map-panel">
+                    <h3>Regional ferry routes</h3>
+                    <div id="map" aria-label="Map of six ferry routes"></div>
+                    <div class="legend"><span><i class="line"></i> Ferry route</span><span><i class="line selected"></i> Selected route</span><span><i class="dot"></i> Terminal</span></div>
+                    <p class="width-legend" id="width-legend">Loading scale…</p>
+                    <p class="note">Line width represents the chosen metric. Orange marks the selected route, not a higher value. All crossings are shown in both years.</p>
+                </div>
+                <div class="panel ranking">
+                    <h3 id="ranking-title">Route ranking</h3>
+                    <p class="note">Click a bar or a route on the map.</p>
+                    <div id="rank-chart"></div>
+                    <div class="axis"><span>0</span><span id="rank-max"></span></div>
+                    <div id="route-info" class="selected-info" aria-live="polite"></div>
+                </div>
+            </div>
+            <p id="status" role="status">Loading route data…</p>
+            <p class="note">Source: WSDOT annual rider segment reports and ferry GIS layers. Total riders follows the report's definition: vehicles (one count each) plus vehicle passengers and foot passengers. Counts represent trips, not unique people.</p>
+        </section>
+        <section id="comparison">
+            <p class="eyebrow">02 / Comparing the crossings</p>
+            <h2>Distance alone does not explain ferry use</h2>
+            <div class="comparison-grid">
+                <div class="panel chart-panel">
+                    <h3>Annual riders by route</h3>
+                    <div class="legend"><span><i class="square year24"></i> 2024</span><span><i class="square year25"></i> 2025</span></div>
+                    <div id="annual-chart"></div>
+                    <div class="axis"><span>0</span><span>6 million riders</span></div>
+                    <p class="note">Both years use the same scale.</p>
+                </div>
+                <div class="panel chart-panel">
+                    <h3>How people travel</h3>
+                    <p class="note" id="mix-title"></p>
+                    <div id="mix-chart"></div>
+                    <hr>
+                    <h3>Mapped vs. straight-line distance</h3>
+                    <div id="distance-chart"></div>
+                    <p class="note" id="distance-note"></p>
+                </div>
+            </div>
+            <div class="panel scatter-panel">
+                <h3 id="scatter-title">Route length and annual riders</h3>
+                <p class="note">Each point is one route. Select a point to update the rest of the dashboard.</p>
+                <div id="scatter-chart"></div>
+                <div id="scatter-key" class="scatter-key"></div>
+                <p id="scatter-note" class="note" aria-live="polite"></p>
+            </div>
+        </section>
+        <section id="places">
+            <p class="eyebrow">03 / A closer look</p>
+            <h2>Downtown and regional connections</h2>
+            <div class="local-grid">
+                <div class="panel local-panel">
+                    <h3>Downtown Seattle crossings</h3>
+                    <div id="seattle-map" class="small-map" aria-label="Map of downtown Seattle ferry routes"></div>
+                    <p id="seattle-note"></p>
+                </div>
+                <div class="panel local-panel">
+                    <h3>Edmonds and Mukilteo crossings</h3>
+                    <div id="north-map" class="small-map" aria-label="Map of Edmonds and Mukilteo ferry routes"></div>
+                    <p id="north-note"></p>
+                </div>
+            </div>
+            <p class="note">These two closer views use the same year, metric, line-width scale and selection as the regional map. The other two study crossings remain visible on the main map.</p>
+            <p>Ferries are one part of Seattle's wider relationship with water. The Ballard Locks connect inland waterways to salt water, and Alki Beach provides a public space on Elliott Bay. Those connections are important, but the quantitative analysis here focuses on ferries.</p>
+        </section>
+        <section id="findings">
+            <p class="eyebrow">04 / What the data tells us</p>
+            <h2>Different routes, different roles</h2>
+            <div id="findings-text" class="findings"></div>
+            <h3>Limitations</h3>
+            <p>Only six crossings and two annual totals are compared. Ridership is observed use, not unmet demand. The data does not measure service frequency, vessel capacity, fares, travel time, or reasons for travel. The mapped distances are geographic estimates rather than official sailing distances. The distance ratio compares a mapped route with a straight line between terminals; it is not a measure of operating efficiency. The GIS layers are a snapshot, not a historical reconstruction of the network.</p>
+        </section>
+        <footer>
+            <h3>Data and references</h3>
+            <p><a href="./data/sources/ridership_2024.pdf">WSF 2024 Rider Segment Report</a> · <a href="./data/sources/ridership_2025.pdf">WSF 2025 Rider Segment Report</a> (pages 1–2).</p>
+            <p><a href="https://data.wsdot.wa.gov/arcgis/rest/services/Shared/FerryRoutes/MapServer/1">WSDOT Ferry Routes</a> · <a href="https://data.wsdot.wa.gov/arcgis/rest/services/Shared/FerryRoutes/MapServer/0">WSDOT Ferry Terminals</a> · <a href="./data/route_statistics.csv">Processed route statistics (CSV)</a>.</p>
+            <p><a href="https://www.nws.usace.army.mil/Missions/Civil-Works/Locks-and-Dams/Chittenden-Locks/">USACE — Ballard Locks</a> · <a href="https://www.seattle.gov/parks/parks/alki-beach-park">Seattle Parks — Alki Beach</a> · <a href="https://docs.mapbox.com/mapbox-gl-js/example/hover-styles/">Mapbox GL JS feature-state example</a>.</p>
+            <p>Jingtian Wang · University of Washington · 2026</p>
+        </footer>
+    </main>
+    <script src="./config.js"></script>
+    <script src="./app.js"></script>
+</body>
+</html>

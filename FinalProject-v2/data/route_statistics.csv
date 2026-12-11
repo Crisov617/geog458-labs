@@ -1,0 +1,7 @@
+name,start,end,distance_km,direct_km,distance_ratio,riders_2024,vehicles_2024,vehicle_passengers_2024,foot_2024,foot_share_2024,riders_2025,vehicles_2025,vehicle_passengers_2025,foot_2025,foot_share_2025,growth
+Seattle to Bainbridge Island,Seattle Pier 52,Bainbridge Island,13.85,13.08,1.059,4905490,1594309,1241189,2069992,42.2,5217546,1626098,1344128,2247320,43.07,6.36
+Seattle to Bremerton,Seattle Pier 52,Bremerton,25.97,21.91,1.185,990435,362529,179628,448278,45.26,1306263,457025,241140,608098,46.55,31.89
+Edmonds to Kingston,Edmonds,Kingston,8.9,8.64,1.029,3737516,1906862,1285206,545448,14.59,3863436,1992765,1309219,561452,14.53,3.37
+Mukilteo to Clinton,Mukilteo,Clinton,4.8,4.89,0.981,3678921,2082705,1345350,250866,6.82,3711504,2108135,1336617,266752,7.19,0.89
+Port Townsend to Coupeville,Port Townsend,Coupeville,8.97,8.36,1.073,694636,318547,262563,113526,16.34,727208,334462,278237,114509,15.75,4.69
+Point Defiance to Tahlequah,Point Defiance,Tahlequah,2.9,3.07,0.947,960478,537408,325032,98038,10.21,960584,538406,324682,97496,10.15,0.01
